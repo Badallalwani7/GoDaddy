@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ScrollTrace | Reclaim Your Focus</title>
+    
+    <!-- Dependencies -->
+    <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+    <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+    <style>
+        :root {
+            --bg: #000;
+            --white: #fff;
+            --drift: #FF3B30; /* Red */
+            --focus: #007AFF; /* Blue */
+            --border: rgba(255, 255, 255, 0.1);
+            --glass: rgba(0, 0, 0, 0.8);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+        
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background: var(--bg); 
+            color: var(--white); 
+            overflow-x: hidden;
+            cursor: default; /* Normal cursor for better usability */
+        }
+
+        /* --- Background Grid --- */
+        .grid-bg {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100vh;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(35px, 1fr));
+            gap: 4px; padding: 10px; z-index: -2;
+            opacity: 0.3;
+        }
+        .sq {
+            aspect-ratio: 1/1; background: rgba(255,255,255,0.03);
+            border-radius: 2px; transition: background 0.8s ease;
+        }
+        .sq.drift { background: var(--drift); }
+        .sq.focus { background: var(--focus); box-shadow: 0 0 10px rgba(0, 122, 255, 0.2); }
+
+        /* --- UI Elements --- */
+        nav {
+            position: fixed; top: 0; width: 100%; padding: 25px 5%;
+            display: flex; justify-content: space-between; align-items: center;
+            z-index: 1000; background: linear-gradient(to bottom, black, transparent);
+        }
+        .logo { font-weight: 900; font-size: 1.2rem; letter-spacing: -1.5px; }
+
+        .btn-cta {
+            background: var(--white); color: #000;
+            padding: 12px 24px; border-radius: 50px;
+            text-decoration: none; font-weight: 700; font-size: 0.85rem;
+            transition: 0.3s;
+        }
+        .btn-cta:hover { background: var(--focus); color: white; }
+
+        /* --- Standard Section Layout --- */
+        section {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 100px 10%;
+            position: relative;
+        }
+
+        .content-wrap { max-width: 800px; }
+
+        h1 { font-size: clamp(3rem, 8vw, 6rem); font-weight: 900; line-height: 1.1; margin-bottom: 30px; letter-spacing: -0.04em; }
+        h2 { font-size: 3rem; font-weight: 800; margin-bottom: 20px; letter-spacing: -0.02em; }
+        p { font-size: 1.25rem; line-height: 1.6; color: #aaa; margin-bottom: 40px; max-width: 600px; }
+
+        /* --- Bento Dashboard --- */
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 20px; width: 100%;
+        }
+        .tile {
+            background: rgba(20, 20, 20, 0.6);
+            border: 1px solid var(--border);
+            padding: 40px; border-radius: 30px;
+            backdrop-filter: blur(20px);
+        }
+        .tile-l { grid-column: span 8; }
+        .tile-s { grid-column: span 4; }
+        
+        .tile h3 { font-size: 0.8rem; text-transform: uppercase; color: var(--drift); letter-spacing: 2px; margin-bottom: 20px; }
+        .tile .val { font-size: 3.5rem; font-weight: 900; margin-bottom: 10px; }
+        .tile p { font-size: 1rem; margin-bottom: 0; }
+
+        /* --- Form --- */
+        .form-box {
+            display: flex; gap: 10px; width: 100%; max-width: 500px;
+            background: #111; padding: 8px; border-radius: 100px;
+            border: 1px solid var(--border);
+        }
+        input {
+            flex: 1; background: transparent; border: none;
+            padding: 0 20px; color: white; font-size: 1rem; outline: none;
+        }
+        .btn-submit {
+            background: white; color: black; border: none;
+            padding: 15px 30px; border-radius: 50px;
+            font-weight: 700; cursor: pointer;
+        }
+
+        /* Mobile */
+        @media (max-width: 800px) {
+            .tile { grid-column: span 12; }
+            section { padding: 80px 5%; }
+            h1 { font-size: 3rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo">SCROLLTRACE</div>
+        <a href="#join" class="btn-cta">Join Waitlist</a>
+    </nav>
+
+    <!-- The Neural Topology Background Grid -->
+    <div class="grid-bg" id="grid"></div>
+
+    <div id="main">
+        
+        <!-- HERO SECTION -->
+        <section>
+            <div class="content-wrap">
+                <h1>Are you really in control of your <span style="color: var(--drift);">screen time?</span></h1>
+                <p>Most people think they scroll for a few minutes. ScrollTrace shows you the truth. Built specifically for Instagram Reels and YouTube Shorts.</p>
+                <div class="form-box">
+                    <input type="email" placeholder="Enter your email">
+                    <button class="btn-submit">Join Beta</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- FEATURES / BENTO -->
+        <section>
+            <h2>Deep insights. <br>Real habits.</h2>
+            <div class="bento-grid">
+                <div class="tile tile-l">
+                    <h3>The Problem</h3>
+                    <div class="val">Short-form Video</div>
+                    <p>Reels and Shorts are engineered to keep you scrolling. There’s no natural stopping point. We give you the data generic apps miss.</p>
+                </div>
+                <div class="tile tile-s">
+                    <h3>Tracking</h3>
+                    <div class="val">Passive</div>
+                    <p>Runs in the background. No manual logging. Battery friendly.</p>
+                </div>
+                <div class="tile tile-s">
+                    <h3>Focus</h3>
+                    <div class="val">Alerts</div>
+                    <p>Smart alerts when you exceed your set scroll limits.</p>
+                </div>
+                <div class="tile tile-l">
+                    <h3>Digital Wellbeing</h3>
+                    <div class="val">7-Day Detox</div>
+                    <p>Take the built-in detox challenge to break triggers and spot times that lead to overuse.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- PRIVACY / ANDROID -->
+        <section id="join">
+            <div class="content-wrap">
+                <h2 style="color: #007AFF;">Privacy First.</h2>
+                <p>ScrollTrace uses Android's Accessibility Service <b>only</b> to detect app usage time. No content is read. No data is shared. Everything stays on your device.</p>
+                <br>
+                <h3>Join the Android Developer Beta</h3>
+                <p>Get early access to our core tracking engine and help us shape the future of digital minimalists.</p>
+                <div class="form-box">
+                    <input type="email" placeholder="Google Play Email">
+                    <button class="btn-submit" style="background: #007AFF; color: white;">Request Access</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- FOOTER -->
+        <footer style="padding: 100px 10%; opacity: 0.3; text-align: center;">
+            <div class="logo">sc.tr</div>
+            <p style="font-size: 0.9rem;">Designed for students, minimalists, and high-performers.</p>
+        </footer>
+
+    </div>
+
+    <script>
+        // 1. Grid Generation
+        const grid = document.getElementById('grid');
+        const squares = [];
+        const numSquares = 400; // Adjust based on screen size
+
+        for(let i=0; i < numSquares; i++) {
+            const sq = document.createElement('div');
+            sq.classList.add('sq');
+            if(Math.random() > 0.8) sq.classList.add('drift');
+            grid.appendChild(sq);
+            squares.push(sq);
+        }
+
+        // 2. Smooth Scrolling
+        const lenis = new Lenis();
+        function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
+        requestAnimationFrame(raf);
+
+        // 3. Scroll Animation (Background Grid)
+        gsap.registerPlugin(ScrollTrigger);
+
+        ScrollTrigger.create({
+            trigger: "body",
+            start: "top top",
+            end: "bottom bottom",
+            scrub: true,
+            onUpdate: (self) => {
+                const p = self.progress;
+                squares.forEach((sq, i) => {
+                    const threshold = i / squares.length;
+                    if (p > threshold) {
+                        sq.classList.remove('drift');
+                        sq.classList.add('focus');
+                    } else {
+                        sq.classList.remove('focus');
+                    }
+                });
+            }
+        });
+
+        // 4. Subtle Content Fade In
+        gsap.utils.toArray('section > div, .tile').forEach(el => {
+            gsap.from(el, {
+                y: 40,
+                opacity: 0,
+                duration: 1,
+                scrollTrigger: {
+                    trigger: el,
+                    start: "top 85%",
+                    toggleActions: "play none none reverse"
+                }
+            });
+        });
+    </script>
+</body>
+</html>
